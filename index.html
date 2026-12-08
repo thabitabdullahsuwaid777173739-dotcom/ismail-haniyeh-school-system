@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>نظام إدارة مدرسة إسماعيل هنية الأهلية بالسويق — نسخة العرض (Demo)</title>
+<style>
+  :root {
+    --primary: #081e36;
+    --accent: #d97706;
+    --success: #15803d;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: #0f172a; }
+  header {
+    background: linear-gradient(135deg, #081e36, #1e3a8a);
+    color: #fff;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 18px; }
+  .badge { background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+  .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--primary);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .card h2 { margin-top: 0; font-size: 16px; color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    background: #fff;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-gold { background: var(--accent); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { border: 1px solid var(--border); padding: 8px; text-align: center; }
+  th { background: #081e36; color: #fff; }
+  .hidden { display: none; }
+  .banner {
+    background: #dcfce7;
+    color: #14532d;
+    border: 1px solid #86efac;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-weight: 700;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏫 نظام إدارة مدرسة إسماعيل هنية الأهلية بالسويق — نسخة العرض (GitHub Demo)</h1>
+    <div style="font-size:12px;opacity:.85;margin-top:4px;">نسخة تجريبية خالية من البيانات الشخصية وكلمات المرور الحقيقية لأغراض التقييم والمنح الدراسية</div>
+  </div>
+  <span class="badge">Firebase + Google Apps Script Ready</span>
+</header>
+
+<div class="container">
+  <div id="statusBanner" class="banner"></div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="switchTab('tab-prep', this)">📘 دفتر التحضير اليومي</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-staff', this)">👨‍🏫 الكادر وإسناد المواد</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-grades', this)">📊 كشف الدرجات</button>
+    <button type="button" class="tab-btn" onclick="switchTab('tab-notify', this)">📨 إشعارات أولياء الأمور</button>
+  </div>
+
+  <!-- 1. دفتر التحضير -->
+  <div id="tab-prep" class="card">
+    <h2>📘 دفتر التحضير الإلكتروني اليومي</h2>
+    <div class="grid">
+      <div>
+        <label>اسم المعلم (تجريبي)</label>
+        <select id="prepTeacher">
+          <option>أ/ معلم تجريبي 1</option>
+          <option>أ/ معلم تجريبي 2</option>
+        </select>
+      </div>
+      <div>
+        <label>المادة الدراسية</label>
+        <select id="prepSubject">
+          <option>الرياضيات</option>
+          <option>العلوم</option>
+          <option>اللغة العربية</option>
+          <option>الحاسب الآلي</option>
+        </select>
+      </div>
+      <div>
+        <label>الصف والشعبة</label>
+        <select id="prepClass">
+          <option>الصف الأول - أ</option>
+          <option>الصف الثاني - أ</option>
+          <option>الصف الثالث - أ</option>
+          <option>الصف الرابع - أ</option>
+        </select>
+      </div>
+      <div>
+        <label>عنوان الدرس</label>
+        <input type="text" id="prepTopic" placeholder="اكتب عنوان الدرس أو اضغط توليد..." />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <label>الأهداف والخطوات والوسائل التعليمية</label>
+      <textarea id="prepBody" rows="6" placeholder="تفاصيل التحضير..."></textarea>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-gold" onclick="generateDemoLessonPlan()">✨ توليد تحضير متكامل</button>
+      <button type="button" class="btn btn-success" onclick="saveDemoLessonPlan()">💾 حفظ التحضير في السجل</button>
+    </div>
+    <table>
+      <thead><tr><th>المعلم</th><th>المادة</th><th>الشعبة</th><th>عنوان الدرس</th></tr></thead>
+      <tbody id="savedPlansBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 2. الكادر وإسناد المواد -->
+  <div id="tab-staff" class="card hidden">
+    <h2>👨‍🏫 إدارة الكادر وإسناد أكثر من مادة لنفس الشعبة (بدون تكرار)</h2>
+    <div class="grid">
+      <div>
+        <label>اسم المعلم</label>
+        <input type="text" id="stfName" placeholder="مثال: أ/ خالد التجريبي" />
+      </div>
+      <div>
+        <label>رقم الجوال (تجريبي)</label>
+        <input type="text" id="stfPhone" placeholder="777000010" />
+      </div>
+      <div>
+        <label>الشعبة</label>
+        <select id="stfClass">
+          <option>الصف الأول - أ</option>
+          <option>الصف الثاني - أ</option>
+          <option>الصف الثالث - أ</option>
+          <option>الصف الرابع - أ</option>
+        </select>
+      </div>
+      <div>
+        <label>المواد المسندة للشعبة</label>
+        <input type="text" id="stfSubjects" placeholder="الرياضيات، الحاسب الآلي" />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn btn-primary" onclick="saveOrUpdateDemoStaff()">💾 حفظ / تحديث بيانات المعلم</button>
+    </div>
+    <table>
+      <thead><tr><th>الاسم</th><th>الهاتف التجريبي</th><th>الشعبة</th><th>المواد المسندة</th><th>إجراء</th></tr></thead>
+      <tbody id="staffTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 3. كشف الدرجات -->
+  <div id="tab-grades" class="card hidden">
+    <h2>📊 كشف الدرجات الشهري والنهائي</h2>
+    <table>
+      <thead>
+        <tr><th>م</th><th>اسم الطالب (تجريبي)</th><th>الشعبة</th><th>الشهر 1</th><th>الشهر 2</th><th>الشهر 3</th><th>النهائي</th><th>المجموع</th></tr>
+      </thead>
+      <tbody id="gradesTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 4. إشعارات أولياء الأمور -->
+  <div id="tab-notify" class="card hidden">
+    <h2>📨 محاكاة إشعارات متابعة الطلاب لأولياء الأمور</h2>
+    <div class="grid">
+      <div>
+        <label>اسم الطالب</label>
+        <input type="text" id="ntfStudent" value="طالب تجريبي 1" />
+      </div>
+      <div>
+        <label>رقم ولي الأمر (تجريبي)</label>
+        <input type="text" id="ntfPhone" value="967777000001" />
+      </div>
+      <div>
+        <label>ملاحظة المتابعة</label>
+        <input type="text" id="ntfNote" value="حضور منتظم ومشاركة متميزة في الحصة." />
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn btn-success" onclick="sendDemoFollowUp()">📤 إرسال إشعار المتابعة (محاكاة)</button>
+    </div>
+    <table>
+      <thead><tr><th>الطالب</th><th>الهاتف</th><th>نص الإشعار</th><th>الحالة</th></tr></thead>
+      <tbody id="notifyLogBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const DEMO_CONFIG = {
+    firebaseUrl: "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com/demo/data.json",
+    googleAppsScriptWebhook: "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec"
+  };
+
+  const state = {
+    plans: [],
+    staff: [
+      { id: "STF_1", name: "أ/ معلم تجريبي 1", phone: "777000001", cls: "الصف الثالث - أ", subjects: "الرياضيات، الحاسب الآلي" },
+      { id: "STF_2", name: "أ/ معلم تجريبي 2", phone: "777000002", cls: "الصف الأول - أ", subjects: "اللغة العربية، العلوم" }
+    ],
+    students: [
+      { name: "طالب تجريبي 1", cls: "الصف الثالث - أ", m1: 18, m2: 19, m3: 18, fin: 38 },
+      { name: "طالب تجريبي 2", cls: "الصف الثالث - أ", m1: 16, m2: 17, m3: 18, fin: 35 }
+    ],
+    notifications: []
+  };
+
+  function showNotice(msg) {
+    const el = document.getElementById("statusBanner");
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(() => { el.style.display = "none"; }, 4000);
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll(".card").forEach(c => c.classList.add("hidden"));
+    document.getElementById(tabId).classList.remove("hidden");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function generateDemoLessonPlan() {
+    const teacher = document.getElementById("prepTeacher").value;
+    const subject = document.getElementById("prepSubject").value;
+    const cls = document.getElementById("prepClass").value;
+    const topicInp = document.getElementById("prepTopic");
+    const topic = topicInp.value.trim() || ("مقدمة تطبيقية في " + subject);
+    topicInp.value = topic;
+
+    document.getElementById("prepBody").value =
+      `المعلم: ${teacher} | المادة: ${subject} | الشعبة: ${cls}\n` +
+      `عنوان الدرس: ${topic}\n` +
+      `1. الأهداف السلوكية: أن يتعرف الطالب على مفاهيم (${topic}) ويطبقها عملياً.\n` +
+      `2. التمهيد: سؤال تمهيدي مرتبط بالدرس السابق.\n` +
+      `3. العرض والوسائل: شرح مبسّط + أمثلة تطبيقية + السبورة التفاعلية.\n` +
+      `4. التقويم والواجب: أسئلة تقويم ختامية وواجب منزلي.`;
+    showNotice("✅ تم توليد تحضير الدرس التجريبي بنجاح.");
+  }
+
+  function saveDemoLessonPlan() {
+    const topic = document.getElementById("prepTopic").value.trim();
+    const body = document.getElementById("prepBody").value.trim();
+    if (!topic && !body) {
+      showNotice("⚠️ يرجى توليد أو كتابة التحضير أولاً.");
+      return;
+    }
+    state.plans.unshift({
+      teacher: document.getElementById("prepTeacher").value,
+      subject: document.getElementById("prepSubject").value,
+      cls: document.getElementById("prepClass").value,
+      topic
+    });
+    renderAll();
+    showNotice("✅ تم حفظ التحضير في السجل التجريبي.");
+  }
+
+  function saveOrUpdateDemoStaff() {
+    const name = document.getElementById("stfName").value.trim();
+    const phone = document.getElementById("stfPhone").value.trim();
+    const cls = document.getElementById("stfClass").value;
+    const subjects = document.getElementById("stfSubjects").value.trim();
+    if (!name) {
+      showNotice("⚠️ يرجى إدخال اسم المعلم.");
+      return;
+    }
+    const idx = state.staff.findIndex(s => s.phone === phone || s.name === name);
+    if (idx !== -1) {
+      state.staff[idx] = { ...state.staff[idx], name, phone, cls, subjects };
+      showNotice("✅ تم تحديث بيانات المعلم في نفس السجل بدون تكرار.");
+    } else {
+      state.staff.push({ id: "STF_" + Date.now(), name, phone, cls, subjects });
+      showNotice("✅ تم إضافة المعلم الجديد بنجاح.");
+    }
+    renderAll();
+  }
+
+  function editDemoStaff(idx) {
+    const s = state.staff[idx];
+    document.getElementById("stfName").value = s.name;
+    document.getElementById("stfPhone").value = s.phone;
+    document.getElementById("stfClass").value = s.cls;
+    document.getElementById("stfSubjects").value = s.subjects;
+  }
+
+  function sendDemoFollowUp() {
+    const student = document.getElementById("ntfStudent").value.trim();
+    const phone = document.getElementById("ntfPhone").value.trim();
+    const note = document.getElementById("ntfNote").value.trim();
+    state.notifications.unshift({ student, phone, note, status: "تمت المحاكاة بنجاح ✅" });
+    renderAll();
+    showNotice("📨 تم تسجيل محاكاة إشعار ولي الأمر بنجاح.");
+  }
+
+  function renderAll() {
+    document.getElementById("savedPlansBody").innerHTML = state.plans.map(p =>
+      `<tr><td>${p.teacher}</td><td>${p.subject}</td><td>${p.cls}</td><td>${p.topic}</td></tr>`
+    ).join("") || `<tr><td colspan="4">لا توجد تحاضير محفوظة بعد.</td></tr>`;
+
+    document.getElementById("staffTableBody").innerHTML = state.staff.map((s, i) =>
+      `<tr><td>${s.name}</td><td>${s.phone}</td><td>${s.cls}</td><td>${s.subjects}</td>` +
+      `<td><button type="button" class="btn btn-gold" onclick="editDemoStaff(${i})">تعديل</button></td></tr>`
+    ).join("");
+
+    document.getElementById("gradesTableBody").innerHTML = state.students.map((st, i) => {
+      const avg = Math.round((st.m1 + st.m2 + st.m3) / 3);
+      const total = avg + st.fin;
+      return `<tr><td>${i + 1}</td><td>${st.name}</td><td>${st.cls}</td><td>${st.m1}</td><td>${st.m2}</td><td>${st.m3}</td><td>${st.fin}</td><td><strong>${total}</strong></td></tr>`;
+    }).join("");
+
+    document.getElementById("notifyLogBody").innerHTML = state.notifications.map(n =>
+      `<tr><td>${n.student}</td><td>${n.phone}</td><td>${n.note}</td><td>${n.status}</td></tr>`
+    ).join("") || `<tr><td colspan="4">لا توجد إشعارات مرسلة بعد.</td></tr>`;
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
+```[span_0](start_span)[span_0](end_span)
